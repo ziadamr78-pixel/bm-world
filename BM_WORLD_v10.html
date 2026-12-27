@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BM WORLD</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--card:#10141c;--line:#222a38;--text:#eef2f8;--muted:#93a0b5;--b1:#4fb3ff;--b2:#1c4fd6;--r:#e4222f}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Cairo,sans-serif;line-height:1.7;overflow-x:hidden}
+body.lock{overflow:hidden}
+.en{font-family:Orbitron,sans-serif;direction:ltr;unicode-bidi:isolate}
+.stripe{height:5px;background:linear-gradient(90deg,var(--b1) 33%,var(--b2) 33% 66%,var(--r) 66%)}
+
+/* الشاشة الافتتاحية */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(circle,#101a2e,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;direction:ltr;transition:opacity .9s,visibility .9s,transform .9s}
+#intro.hide{opacity:0;visibility:hidden;transform:scale(1.15)}
+#intro h1{font:900 clamp(2.4rem,11vw,7rem) Orbitron,sans-serif;letter-spacing:.08em}
+#intro h1 span{display:inline-block;opacity:0;animation:drop .7s cubic-bezier(.2,1.4,.4,1) forwards;background:linear-gradient(#fff,#7d92b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes drop{from{opacity:0;transform:translateY(-80px) rotateX(90deg)}to{opacity:1;transform:none}}
+#intro .bar{width:min(420px,80vw);margin:18px 0 26px;transform:scaleX(0);animation:grow 1s 1s forwards}
+@keyframes grow{to{transform:scaleX(1)}}
+#intro p{font:700 clamp(.8rem,3.2vw,1.35rem) Orbitron,sans-serif;letter-spacing:.18em;color:#cfe3ff;opacity:0;animation:glow 1.4s 1.6s forwards}
+#intro p b{display:block;margin-top:8px;font-size:1.35em;color:var(--b1);text-shadow:0 0 18px var(--b2)}
+@keyframes glow{from{opacity:0;letter-spacing:.6em;filter:blur(8px)}to{opacity:1;filter:none}}
+.load{width:220px;height:3px;background:#1a2233;margin-top:40px;overflow:hidden}
+.load i{display:block;height:100%;background:var(--b1);animation:load 4.6s linear forwards}
+@keyframes load{from{width:0}to{width:100%}}
+#skip{position:absolute;bottom:24px;background:none;border:1px solid #33415c;color:var(--muted);padding:6px 22px;border-radius:30px;cursor:pointer;font-family:Orbitron}
+
+nav{position:sticky;top:0;z-index:20;background:#07090de6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:auto;padding:12px 20px}
+.logo{font:900 1.4rem Orbitron;direction:ltr}.logo em{color:var(--b1);font-style:normal}
+nav a{color:var(--muted);text-decoration:none;margin-inline-start:18px}nav a:hover{color:#fff}
+
+header{position:relative;min-height:78vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 20px;background:#0a0f19 center/cover}
+header:before{content:"";position:absolute;inset:0;background:linear-gradient(#07090d99,#07090d66,#07090d)}
+header>*{position:relative}
+header h2{font:900 clamp(2.5rem,10vw,6rem) Orbitron;direction:ltr}
+header p{font-size:1.2rem;color:#d3dced;max-width:600px}
+.btn{display:inline-block;margin-top:24px;background:linear-gradient(90deg,var(--b1),var(--b2));color:#fff;padding:12px 34px;border-radius:40px;text-decoration:none;font-weight:800;transition:.3s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px #1c4fd680}
+
+main{max-width:1200px;margin:auto;padding:50px 20px 110px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:30px}
+.tools input{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:12px 20px;color:#fff;font:inherit}
+.chips{width:100%;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{background:var(--card);border:1px solid var(--line);color:var(--muted);padding:6px 18px;border-radius:30px;cursor:pointer;font:600 .95rem Cairo}
+.chips button.on{background:var(--b2);color:#fff;border-color:var(--b1)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:.4s;opacity:0;transform:translateY(40px);text-align:right;color:inherit;font:inherit}
+.card.show{opacity:1;transform:none}
+.card:hover{border-color:var(--b1);box-shadow:0 14px 40px #1c4fd655;transform:translateY(-8px)}
+.pic{height:210px;background:linear-gradient(135deg,#141c2c,#0b0f18);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#56678a;font-family:Orbitron}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover img{transform:scale(1.08)}
+.info{padding:16px 18px}
+.info h3{font:700 1.15rem Orbitron;direction:ltr;text-align:right}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:.85rem}
+.tags span{background:#1a2233;padding:2px 12px;border-radius:20px}
+
+#modal{position:fixed;inset:0;z-index:50;background:#000d;display:none;overflow-y:auto;padding:30px 14px}
+#modal.open{display:block}
+.box{max-width:860px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;animation:pop .4s}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+.box .pic{height:min(440px,56vw)}.box .pic img{object-fit:contain}
+.thumbs{display:flex;gap:8px;padding:10px;overflow-x:auto}
+.thumbs img{width:90px;height:60px;object-fit:cover;border-radius:8px;cursor:pointer;opacity:.5}
+.thumbs img.on{opacity:1;outline:2px solid var(--b1)}
+.body{padding:10px 24px 30px}
+.body h2{font:900 1.7rem Orbitron;direction:ltr;text-align:right}
+.body h4{color:var(--b1);margin:20px 0 6px}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 6px;border-bottom:1px solid var(--line)}td:first-child{color:var(--muted);width:42%}
+#close{position:fixed;top:14px;left:18px;width:44px;height:44px;border-radius:50%;border:0;background:var(--r);color:#fff;font-size:1.4rem;cursor:pointer;z-index:60}
+.credit{font-size:.8rem;color:var(--muted)}.credit a{color:var(--b1)}
+footer{text-align:center;padding:36px 20px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+
+/* ثيم هادي ومريح للعين */
+:root{--bg:#171b22;--card:#1f252e;--line:#2e3643;--text:#dde2ea;--muted:#9aa5b5;--b1:#8fbce6;--b2:#46699a;--r:#b9656d}
+body{line-height:1.9}
+nav{background:#171b22ee}
+header:before{background:linear-gradient(#171b22b3,#171b2299,var(--bg))}
+#intro{background:radial-gradient(circle,#252f40,#12151b 75%)}
+#intro p b{text-shadow:none}
+.stripe{height:3px;opacity:.75}
+.card,.box,.pic{border-radius:22px}.box .pic{border-radius:0}
+.pic{background:#242b36}
+.card{transition:opacity .8s,transform .8s cubic-bezier(.22,1,.36,1),box-shadow .5s,border-color .5s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 30px #0005;border-color:#54698a}
+.pic img{transition:transform 1.2s ease;animation:fade .8s ease}
+.card:hover img{transform:scale(1.03)}
+@keyframes fade{from{opacity:0}}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px #0004}
+#modal,#cmp{background:#0e1116ee}
+/* المقارنة */
+.card .add{display:block;margin-top:14px;width:100%;background:transparent;border:1px solid var(--line);color:var(--b1);border-radius:30px;padding:6px;cursor:pointer;font:600 .9rem Cairo;transition:.3s}
+.card .add.on{background:var(--b2);color:#fff;border-color:var(--b2)}
+#bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:30;background:var(--card);border:1px solid var(--b2);border-radius:40px;padding:10px 16px;display:none;gap:10px;align-items:center;box-shadow:0 10px 30px #0008;white-space:nowrap}
+#bar.open{display:flex}
+#bar button{border:0;border-radius:30px;padding:6px 18px;cursor:pointer;font:600 .9rem Cairo;background:var(--line);color:var(--text)}
+#bar #go{background:var(--b2);color:#fff}#bar #go:disabled{opacity:.45;cursor:default}
+#cmp{position:fixed;inset:0;z-index:55;display:none;overflow:auto;padding:70px 10px 30px}
+#cmp.open{display:block}
+#cmp table{max-width:1100px;margin:auto;table-layout:fixed;background:var(--card);border-radius:18px}
+#cmp td,#cmp th{padding:10px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;width:auto;font-size:.92rem;color:var(--text)}
+#cmp tr>:first-child{width:105px;color:var(--muted)}
+#cmp .pic{height:clamp(110px,20vw,220px);border-radius:14px}
+#cmp h3{font:700 .95rem Orbitron;direction:ltr;margin-top:8px}
+#cmp .best{color:#a9d8b4;font-weight:800;background:#a9d8b414}
+@media(max-width:600px){#cmp{padding-inline:4px}#cmp td,#cmp th{padding:8px 3px;font-size:.78rem;overflow-wrap:anywhere}#cmp tr>:first-child{width:66px}#cmp h3{font-size:.7rem}}
+#cmpclose{position:fixed;top:14px;left:18px;width:44px;height:44px;border-radius:50%;border:0;background:var(--r);color:#fff;font-size:1.4rem;cursor:pointer}
+
+/* نسخة 4 */
+.logo small{display:inline-block;margin-inline-start:10px;font:500 .55rem Orbitron;color:var(--muted);letter-spacing:.06em}
+nav .in{flex-wrap:wrap;gap:8px}nav{backdrop-filter:none;background:#171b22f7}
+nav .links{display:flex;align-items:center;gap:14px}nav a{margin:0}
+#lang,.acts button{background:transparent;border:1px solid var(--b2);color:var(--b1);border-radius:30px;padding:5px 16px;cursor:pointer;font:600 .9rem Cairo;transition:background .3s,color .3s}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.acts button.on{background:var(--b2);color:#fff}
+.card{position:relative;content-visibility:auto;contain-intrinsic-size:auto 390px;text-align:start;transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1),border-color .3s}
+.card:hover{box-shadow:none}
+html[dir=rtl] .info h3,html[dir=rtl] .body h2{text-align:right}
+html[dir=ltr] .info h3,html[dir=ltr] .body h2{text-align:left}
+.heart{position:absolute;top:10px;inset-inline-end:10px;width:40px;height:40px;border-radius:50%;border:0;background:#0e1116cc;color:#fff;font-size:1.3rem;cursor:pointer;transition:transform .25s}
+.heart:active{transform:scale(1.25)}.heart.on{color:#e58a93}
+button:focus-visible,.card:focus-visible{outline:2px solid var(--b1);outline-offset:2px}
+
+/* الافتتاحية التفاعلية: 3 ثواني */
+#intro{overflow:hidden;touch-action:none;transition:opacity .4s ease,visibility .4s,transform .4s ease}
+#glow{position:absolute;left:0;top:0;width:420px;height:420px;margin:-210px;border-radius:50%;background:radial-gradient(circle,#8fbce640,transparent 65%);transform:translate(50vw,50vh);transition:transform .25s ease-out;pointer-events:none}
+#stage{position:relative;display:flex;flex-direction:column;align-items:center;transition:transform .2s ease-out}
+.gauge{position:relative;width:min(190px,45vw);margin-bottom:14px}
+.gauge svg{width:100%;display:block;fill:none;stroke-width:7;stroke-linecap:round}
+.gauge circle{transform:rotate(135deg);transform-origin:center;stroke-dasharray:75 100}
+.gauge .track{stroke:#273044}#arc{stroke:var(--b1);stroke-dasharray:0 100}
+#needle{stroke:var(--r);transform-origin:100px 100px;transform:rotate(-135deg)}
+.num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Orbitron,sans-serif}
+.num b{font-size:1.8rem}.num span{font-size:.6rem;letter-spacing:.3em;color:var(--muted)}
+#intro h1{font-size:clamp(2.2rem,10vw,5.5rem)}
+#intro h1 span{animation-duration:.6s}
+#intro .bar{animation:grow .7s .7s forwards;margin:12px 0 18px}
+#intro p{animation:glow .9s .9s forwards}
+.ripple{position:absolute;width:20px;height:20px;margin:-10px;border:2px solid var(--b1);border-radius:50%;pointer-events:none;animation:ripple .8s ease-out forwards}
+@keyframes ripple{to{transform:scale(9);opacity:0}}
+
+/* hover للكلام */
+@media(hover:hover){
+  .logo,nav a,header h2,header p,.info h3,.body h2,.body h4,.body p,.tags span,td,footer div{transition:color .35s,text-shadow .35s,letter-spacing .35s,transform .35s,background-color .35s}
+  nav a{position:relative}
+  nav a:after{content:"";position:absolute;inset-inline:0;bottom:-4px;height:2px;background:linear-gradient(90deg,var(--b1),var(--r));transform:scaleX(0);transition:transform .35s}
+  nav a:hover:after{transform:scaleX(1)}
+  .logo:hover,header h2:hover{letter-spacing:.09em}
+  .logo:hover,.info h3:hover,.body h2:hover,header h2:hover{background:linear-gradient(90deg,#8fbce6,#fff,#d98a92,#8fbce6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 2s linear infinite}
+  .logo:hover em,.logo:hover small{-webkit-text-fill-color:transparent}
+  header p:hover,.body p:hover,footer div:hover{color:#fff;text-shadow:0 0 14px #8fbce699}
+  .body h4:hover{letter-spacing:.06em;text-shadow:0 0 12px var(--b2)}
+  .tags span:hover{background:var(--b2);color:#fff;display:inline-block;transform:translateY(-3px)}
+  tr:hover td{background:#8fbce614;color:#fff}
+}
+@keyframes shine{to{background-position:-200% 0}}
+
+/* التواصل */
+#contact{text-align:center;padding:44px 20px 110px;border-top:1px solid var(--line)}
+#contact h2{font:900 1.8rem Orbitron,sans-serif;letter-spacing:.1em;color:var(--b1)}
+#contact p{color:var(--muted)}
+.social{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:22px;direction:ltr}
+.social a{--c:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100px;height:100px;border-radius:24px;background:var(--card);border:1px solid var(--line);color:var(--text);text-decoration:none;font:600 .8rem Cairo,sans-serif;transition:transform .3s,background .3s,box-shadow .3s}
+.social i{font-size:2rem;color:var(--c);transition:color .3s,transform .3s}
+.social .ig{--c:#e1578b}.social .wa{--c:#3fd36b}.social .fb{--c:#5b9bf5}
+.social a:hover,.social a:focus-visible{transform:translateY(-6px);background:var(--c);color:#10141c;box-shadow:0 12px 28px #0006}
+.social a:hover i,.social a:focus-visible i{color:#10141c;transform:scale(1.15)}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="lock">
+
+<div id="intro">
+  <div id="glow"></div>
+  <div id="stage">
+    <div class="gauge">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="track" cx="100" cy="100" r="86" pathLength="100"/>
+        <circle id="arc" cx="100" cy="100" r="86" pathLength="100"/>
+        <line id="needle" x1="100" y1="34" x2="100" y2="18"/>
+      </svg>
+      <div class="num"><b id="pct">0%</b><span>LOADING</span></div>
+    </div>
+    <h1 id="title"></h1>
+    <div class="bar stripe"></div>
+    <p>ANIMATION DEVELOPMENT BY<b>ZIAD ELDEMERDASH</b></p>
+  </div>
+  <button id="skip">SKIP</button>
+</div>
+
+<div class="stripe"></div>
+<nav><div class="in">
+  <div class="logo">BM <em>WORLD</em><small>Development by Ziad Eldemerdash</small></div>
+  <div class="links"><a href="#" data-t="home"></a><a href="#cars" data-t="cars"></a><a href="#contact" data-t="contact"></a><a href="#" id="navcmp" data-t="cmpNav"></a><button id="lang"></button></div>
+</div></nav>
+
+<header id="hero">
+  <h2>BM WORLD</h2>
+  <p data-t="hero"></p>
+  <a class="btn" href="#cars" data-t="explore"></a>
+</header>
+
+<main id="cars">
+  <div class="tools">
+    <input id="search" placeholder="دور على عربيتك... مثلا M5 أو 507">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="grid"></div>
+</main>
+
+<div id="modal"><button id="close" aria-label="إغلاق">×</button><div class="box" id="box"></div></div>
+
+<div id="bar"><span id="count"></span><button id="go" data-t="go"></button><button id="clear" data-t="clear"></button></div>
+<div id="cmp"><button id="cmpclose" aria-label="إغلاق">×</button><div id="cmpbody"></div></div>
+
+<section id="contact">
+  <h2 class="en">CONTACT US</h2>
+  <p data-t="contactText"></p>
+  <div class="social">
+    <a class="ig" href="https://www.instagram.com/ziadeldemerdash_/" target="_blank" rel="noopener"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span>Instagram</span></a>
+    <a class="wa" href="https://wa.me/201061639814" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
+    <a class="fb" href="https://www.facebook.com/share/1Nq2fXSbs4/" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i><span>Facebook</span></a>
+  </div>
+</section>
+
+<footer>
+  <div class="en">ANIMATION DEVELOPMENT BY ZIAD ELDEMERDASH</div>
+  <div data-t="unofficial"></div>
+  <div data-t="approx"></div>
+</footer>
+
+<script>
+const C='كلاسيك', M='M رياضية', L='فخامة وSUV', F='سبورت';
+const cars=[
+['BMW 507','1956 – 1959',C,'V8 سعة 3.2 لتر','150','235','حوالي 11 ث','حوالي 200 كم/س','مانيوال 4','خلفي','BMW 507 roadster','507','رودستر من تصميم ألبرشت فون جورتز، ومن أجمل العربيات في تاريخ الشركة.','اتعمل منها حوالي 250 عربية بس، وإلفيس بريسلي كان عنده واحدة.'],
+['BMW 2002 Turbo','1973 – 1974',C,'4 سلندر 2.0 تيربو','170','240','7.0 ث','211 كم/س','مانيوال 4 (و5 اختياري)','خلفي','BMW 2002 Turbo','turbo','من أوائل عربيات الإنتاج التيربو في أوروبا، صغيرة وشرسة.','اتصنع منها 1672 عربية.'],
+['BMW 3.0 CSL','1972 – 1975',C,'6 سلندر خطي 3.0 / 3.2','حتى 206','حوالي 290','حوالي 7 ث','حوالي 220 كم/س','مانيوال 4','خلفي','BMW 3.0 CSL','CSL','نسخة خفيفة اتعملت علشان السباقات وكسبت بطولات كتير.','اتسمت "Batmobile" بسبب الأجنحة الهوائية.'],
+['BMW M1','1978 – 1981',M,'6 سلندر خطي 3.5 في النص','277','330','5.6 ث','260 كم/س','مانيوال 5','خلفي','BMW M1 E26','M1','أول عربية تحمل اسم M، بمحرك وسطي وتصميم جيوجيارو.','اتعمل منها 453 عربية تقريبا.'],
+['BMW M3 E30','1986 – 1991',M,'4 سلندر 2.3 (S14)','195 – 200','240','6.7 ث','235 كم/س','مانيوال 5','خلفي','BMW M3 E30','M3','أيقونة سباقات السياحة وبداية أسطورة M3.','من أنجح عربيات سباقات السياحة في التاريخ.'],
+['BMW M5 E34','1988 – 1995',M,'6 سلندر خطي 3.6 (وبعدها 3.8)','315 – 340','360 – 400','حوالي 6 ث','250 كم/س','مانيوال 5 أو 6','خلفي','BMW M5 E34','M5','سيدان شكلها هادي وأداءها أداء عربية رياضية.','محركها كان بيتجمع بالإيد.'],
+['BMW 850CSi','1992 – 1996',F,'V12 سعة 5.6','380','550','6.0 ث','250 كم/س','مانيوال 6','خلفي','BMW 850CSi E31','850','كوبيه فخمة بمحرك V12 وكشافات مخفية.','اتعمل منها حوالي 1500 عربية.'],
+['BMW 750iL E38','1994 – 2001',L,'V12 سعة 5.4','326','490','حوالي 6.8 ث','250 كم/س','أوتوماتيك 5','خلفي','BMW 750iL E38','E38','من أشيك أجيال الفئة السابعة.','ظهرت مع جيمس بوند في فيلم Tomorrow Never Dies.'],
+['BMW M5 E39','1998 – 2003',M,'V8 سعة 4.9 (S62)','400','500','5.3 ث','250 كم/س','مانيوال 6','خلفي','BMW M5 E39','M5','ناس كتير بتعتبرها أحسن سيدان رياضية اتعملت.','مفيهاش تيربو، وصوتها مميز جدا.'],
+['BMW Z8','2000 – 2003',F,'V8 سعة 4.9','400','500','4.7 ث','250 كم/س','مانيوال 6','خلفي','BMW Z8','Z8','رودستر مستوحاة من تصميم الـ 507.','ظهرت في فيلم جيمس بوند The World Is Not Enough.'],
+['BMW M3 E46','2000 – 2006',M,'6 سلندر خطي 3.2 (S54)','343','365','5.2 ث','250 كم/س','مانيوال 6 أو SMG','خلفي','BMW M3 E46 coupe','M3','من أكتر عربيات BMW شعبية وحب بين الشباب.','محركها بيلف لحد حوالي 8000 لفة.'],
+['BMW M5 E60','2005 – 2010',M,'V10 سعة 5.0 (S85)','507','520','4.7 ث','250 كم/س','SMG 7','خلفي','BMW M5 E60','M5','سيدان بمحرك V10 متأثر بخبرة الفورمولا 1.','صوتها من أشهر أصوات المحركات.'],
+['BMW M3 E92','2007 – 2013',M,'V8 سعة 4.0 (S65)','420','400','4.8 ث','250 كم/س','مانيوال 6 أو DCT 7','خلفي','BMW M3 E92 coupe','M3','الجيل الوحيد من M3 اللي جه بمحرك V8 للعامة.','سقف الكوبيه من الكربون فايبر.'],
+['BMW 1M Coupe','2011 – 2012',M,'6 سلندر 3.0 توين تيربو','340','450 (500 مؤقتا)','4.9 ث','250 كم/س','مانيوال 6','خلفي','BMW 1M Coupe','1','صغيرة وعريضة وممتعة جدا في السواقة.','اتعمل منها حوالي 6300 عربية.'],
+['BMW i8','2014 – 2020',F,'3 سلندر 1.5 تيربو + موتور كهربا','362','570','4.4 ث','250 كم/س','أوتوماتيك','كلي','BMW i8','i8','سبورت هجينة بشكل كأنها جاية من المستقبل.','أبوابها بتفتح لفوق.'],
+['BMW M3 Competition G80','2021 – الآن',M,'6 سلندر 3.0 توين تيربو','510','650','3.9 ث','250 كم/س (290 بالباقة)','أوتوماتيك 8','خلفي أو xDrive','BMW M3 G80','M3','جيل حديث بشبك أمامي كبير أثار جدل وأداء جبار.','منها نسخة Touring ستيشن.'],
+['BMW M4 CSL','2022 – 2023',M,'6 سلندر 3.0 توين تيربو','550','650','3.7 ث','307 كم/س','أوتوماتيك 8','خلفي','BMW M4 CSL G82','CSL','نسخة أخف وأقوى من M4 معمولة للحلبات.','محدودة بـ 1000 عربية.'],
+['BMW M2 G87','2023 – الآن',M,'6 سلندر 3.0 توين تيربو','460 – 480','550 – 600','حوالي 4 ث','250 كم/س (285 بالباقة)','مانيوال 6 أو أوتوماتيك 8','خلفي','BMW M2 G87','M2','أصغر وحش في عيلة M.','من آخر عربيات M اللي لسه فيها مانيوال.'],
+['BMW M5 G90','2024 – الآن',M,'V8 توين تيربو 4.4 هجين','727','1000','3.5 ث','250 كم/س (305 بالباقة)','أوتوماتيك 8','كلي M xDrive','BMW M5 G90','M5','أقوى جيل من M5 وأول M5 هجينة بلج إن.','تقدر تمشي بالكهربا بس لمسافة قصيرة.'],
+['BMW X5 M Competition','2020 – الآن',L,'V8 توين تيربو 4.4','625','750','3.8 – 3.9 ث','250 كم/س (290 بالباقة)','أوتوماتيك 8','كلي','BMW X5 M F95','X5','SUV عائلية بأداء سوبر كار.','بتجمع بين المساحة والسرعة.'],
+['BMW XM','2023 – الآن',L,'V8 توين تيربو 4.4 هجين','653','800','4.3 ث','250 كم/س (270 بالباقة)','أوتوماتيك 8','كلي','BMW XM G09','XM','SUV هجينة بتصميم جريء.','تاني عربية مستقلة من قسم M بعد M1.'],
+["BMW 3/15 Dixi", "1927-1932", "كلاسيك", "4 سلندر 0.75", "15", "—", "مش متاح", "75 كم/س", "مانيوال 3", "خلفي", "BMW 3/15 Dixi", "Dixi", "أول عربية تنتجها BMW، مبنية على Austin 7.", ""],
+["BMW 303", "1933-1934", "كلاسيك", "6 سلندر 1.2", "30", "—", "مش متاح", "90 كم/س", "مانيوال 4", "خلفي", "BMW 303", "303", "أول BMW بمحرك 6 سلندر وبالشبك المزدوج.", ""],
+["BMW 328", "1936-1940", "كلاسيك", "6 سلندر 2.0", "80", "—", "مش متاح", "150 كم/س", "مانيوال 4", "خلفي", "BMW 328", "328", "من أشهر رودستر قبل الحرب وبطلة سباقات.", ""],
+["BMW 327", "1937-1941", "كلاسيك", "6 سلندر 2.0", "55", "—", "مش متاح", "125 كم/س", "مانيوال 4", "خلفي", "BMW 327", "327", "كوبيه وكابريوليه أنيقة من التلاتينات.", ""],
+["BMW 501", "1952-1958", "كلاسيك", "6 سلندر 2.0", "65", "—", "مش متاح", "135 كم/س", "مانيوال 4", "خلفي", "BMW 501", "501", "أول سيدان BMW بعد الحرب العالمية التانية.", ""],
+["BMW 502", "1954-1961", "كلاسيك", "V8 سعة 2.6", "100", "—", "مش متاح", "160 كم/س", "مانيوال 4", "خلفي", "BMW 502", "502", "من أوائل السيدان الألمانية بمحرك V8 بعد الحرب.", ""],
+["BMW 503", "1956-1959", "كلاسيك", "V8 سعة 3.2", "140", "—", "مش متاح", "190 كم/س", "مانيوال 4", "خلفي", "BMW 503", "503", "كوبيه وكابريوليه فخمة وإنتاجها قليل.", ""],
+["BMW Isetta 300", "1956-1962", "كلاسيك", "سلندر واحد 0.3", "13", "—", "مش متاح", "85 كم/س", "مانيوال 4", "خلفي", "BMW Isetta 300", "Isetta", "العربية الصغيرة اللي بابها من قدام.", ""],
+["BMW 600", "1957-1959", "كلاسيك", "2 سلندر 0.6", "20", "—", "مش متاح", "100 كم/س", "مانيوال 4", "خلفي", "BMW 600", "BMW 600", "نسخة أكبر من إيزيتا بأربع كراسي.", ""],
+["BMW 700", "1959-1965", "كلاسيك", "2 سلندر 0.7", "30", "—", "مش متاح", "120 كم/س", "مانيوال 4", "خلفي", "BMW 700", "700", "ساعدت في إنقاذ الشركة ماليا.", ""],
+["BMW 1500", "1962-1964", "كلاسيك", "4 سلندر 1.5", "80", "118", "~15 ث", "150 كم/س", "مانيوال 4", "خلفي", "BMW 1500", "1500", "بداية فئة Neue Klasse الشهيرة.", ""],
+["BMW 1800 TI", "1964-1968", "كلاسيك", "4 سلندر 1.8", "110", "—", "مش متاح", "170 كم/س", "مانيوال 4", "خلفي", "BMW 1800 TI", "1800", "سيدان رياضية من الستينات.", ""],
+["BMW 3200 CS", "1962-1965", "كلاسيك", "V8 سعة 3.2", "160", "—", "مش متاح", "200 كم/س", "مانيوال 4", "خلفي", "BMW 3200 CS", "3200", "كوبيه بتصميم بيرتوني.", ""],
+["BMW 2000 CS", "1965-1969", "كلاسيك", "4 سلندر 2.0", "120", "—", "مش متاح", "185 كم/س", "مانيوال 4", "خلفي", "BMW 2000 CS", "2000", "كوبيه بتصميم مميز لمقدمتها.", ""],
+["BMW 1602", "1966-1975", "كلاسيك", "4 سلندر 1.6", "85", "—", "مش متاح", "160 كم/س", "مانيوال 4", "خلفي", "BMW 1602", "1602", "بداية سلسلة 02 المحبوبة.", ""],
+["BMW 2002 tii", "1971-1975", "كلاسيك", "4 سلندر 2.0 حقن", "130", "178", "~9 ث", "190 كم/س", "مانيوال 4", "خلفي", "BMW 2002 tii", "2002", "نسخة الحقن من 2002 الأسطورية.", ""],
+["BMW 2800 CS", "1968-1971", "كلاسيك", "6 سلندر 2.8", "170", "—", "مش متاح", "206 كم/س", "مانيوال 4", "خلفي", "BMW 2800 CS", "2800", "من أشيك كوبيهات BMW.", ""],
+["BMW 3.0 CS", "1971-1975", "كلاسيك", "6 سلندر 3.0", "180", "255", "~9 ث", "213 كم/س", "مانيوال 4", "خلفي", "BMW 3.0 CS", "3.0", "الكوبيه E9 الكلاسيكية.", ""],
+["BMW 2500 E3", "1968-1977", "كلاسيك", "6 سلندر 2.5", "150", "—", "مش متاح", "190 كم/س", "مانيوال 4", "خلفي", "BMW 2500 E3", "2500", "سيدان E3 الكبيرة، جد الفئة السابعة.", ""],
+["BMW 520 E12", "1972-1981", "كلاسيك", "4 سلندر 2.0", "115", "—", "مش متاح", "173 كم/س", "مانيوال 4", "خلفي", "BMW 520 E12", "E12", "أول جيل من الفئة الخامسة.", ""],
+["BMW M535i E12", "1980-1981", "M رياضية", "6 سلندر 3.5", "218", "310", "~7.5 ث", "222 كم/س", "مانيوال 5", "خلفي", "BMW M535i E12", "M535i", "تمهيد لظهور M5.", ""],
+["BMW 323i E21", "1978-1982", "كلاسيك", "6 سلندر 2.3", "143", "190", "~9 ث", "190 كم/س", "مانيوال 4", "خلفي", "BMW 323i E21", "E21", "أول جيل من الفئة التالتة.", ""],
+["BMW 635CSi E24", "1978-1989", "كلاسيك", "6 سلندر 3.4-3.5", "218", "310", "~8 ث", "225 كم/س", "مانيوال 5", "خلفي", "BMW 635CSi E24", "635", "كوبيه \"أنف القرش\".", ""],
+["BMW M635CSi", "1984-1989", "M رياضية", "6 سلندر 3.5 (M88)", "286", "340", "6.4 ث", "255 كم/س", "مانيوال 5", "خلفي", "BMW M635CSi", "M6", "E24 بقلب مأخوذ من M1.", ""],
+["BMW 745i E23", "1980-1986", "فخامة وSUV", "6 سلندر تيربو", "252", "380", "~8 ث", "222 كم/س", "أوتوماتيك 3", "خلفي", "BMW 745i E23", "E23", "قمة الفئة السابعة الأولى.", ""],
+["BMW M5 E28", "1984-1988", "M رياضية", "6 سلندر 3.5", "286", "340", "6.5 ث", "245 كم/س", "مانيوال 5", "خلفي", "BMW M5 E28", "M5", "أول M5 في التاريخ.", ""],
+["BMW 325i E30", "1985-1993", "سيدان وهاتشباك", "6 سلندر 2.5", "170", "222", "~8 ث", "217 كم/س", "مانيوال 5", "خلفي", "BMW 325i E30", "E30", "من أحب عربيات BMW عند الشباب.", ""],
+["BMW 325i Cabrio E30", "1986-1993", "سبورت", "6 سلندر 2.5", "170", "222", "~9 ث", "215 كم/س", "مانيوال 5", "خلفي", "BMW 325i Cabrio E30", "E30", "الكابريوليه الأيقونية.", ""],
+["BMW Z1", "1989-1991", "سبورت", "6 سلندر 2.5", "170", "222", "~8 ث", "225 كم/س", "مانيوال 5", "خلفي", "BMW Z1", "Z1", "أبوابها بتنزل جوه جسم العربية.", ""],
+["BMW 750i E32", "1987-1994", "فخامة وSUV", "V12 سعة 5.0", "300", "450", "~7.4 ث", "250 كم/س", "أوتوماتيك 4", "خلفي", "BMW 750i E32", "E32", "أول V12 ألماني في عربية إنتاج من بعد الحرب.", ""],
+["BMW 540i E34", "1992-1996", "سيدان وهاتشباك", "V8 سعة 4.0", "286", "400", "~6.5 ث", "250 كم/س", "أوتوماتيك 5", "خلفي", "BMW 540i E34", "E34", "الخامسة E34 بمحرك V8.", ""],
+["BMW 325i E36", "1990-1995", "سيدان وهاتشباك", "6 سلندر 2.5", "192", "245", "~8 ث", "233 كم/س", "مانيوال 5", "خلفي", "BMW 325i E36", "E36", "الجيل التالت من الفئة التالتة.", ""],
+["BMW M3 E36", "1992-1999", "M رياضية", "6 سلندر 3.0-3.2", "286-321", "320-350", "~5.5 ث", "250 كم/س", "مانيوال 5 أو مانيوال 6", "خلفي", "BMW M3 E36", "M3", "أول M3 بمحرك 6 سلندر.", ""],
+["BMW 318ti Compact", "1994-2000", "سيدان وهاتشباك", "4 سلندر 1.8-1.9", "140", "180", "~10 ث", "209 كم/س", "مانيوال 5", "خلفي", "BMW 318ti Compact", "Compact", "هاتشباك صغيرة من E36.", ""],
+["BMW Z3", "1996-2002", "سبورت", "4 و6 سلندر", "115-231", "—", "مش متاح", "200-240 كم/س", "مانيوال 5", "خلفي", "BMW Z3", "Z3", "ظهرت مع جيمس بوند في GoldenEye.", ""],
+["BMW Z3 M Coupe", "1998-2002", "M رياضية", "6 سلندر 3.2", "321-325", "350", "~5.3 ث", "250 كم/س", "مانيوال 5", "خلفي", "BMW Z3 M Coupe", "M Coupe", "شكلها الغريب خلاها محبوبة جدا.", ""],
+["BMW 328i E46", "1998-2000", "سيدان وهاتشباك", "6 سلندر 2.8", "193", "280", "~7 ث", "240 كم/س", "مانيوال 5", "خلفي", "BMW 328i E46", "E46", "من أجيال الفئة التالتة المحبوبة.", ""],
+["BMW 330i E46", "2000-2005", "سيدان وهاتشباك", "6 سلندر 3.0", "231", "300", "6.5 ث", "250 كم/س", "مانيوال 5 أو مانيوال 6", "خلفي", "BMW 330i E46", "E46", "توازن ممتاز بين الأداء والراحة.", ""],
+["BMW M3 CSL E46", "2003-2004", "M رياضية", "6 سلندر 3.2", "360", "370", "4.9 ث", "250 كم/س", "SMG 6", "خلفي", "BMW M3 CSL E46", "CSL", "نسخة خفيفة محدودة.", ""],
+["BMW 540i E39", "1996-2003", "سيدان وهاتشباك", "V8 سعة 4.4", "286", "440", "~6.2 ث", "250 كم/س", "مانيوال 6 أو أوتوماتيك 5", "خلفي", "BMW 540i E39", "E39", "E39 بمحرك V8.", ""],
+["BMW X5 4.4i E53", "2000-2003", "فخامة وSUV", "V8 سعة 4.4", "286", "440", "~7.5 ث", "230 كم/س", "أوتوماتيك 5", "كلي", "BMW X5 4.4i E53", "E53", "أول SUV من BMW.", ""],
+["BMW 745i E65", "2001-2005", "فخامة وSUV", "V8 سعة 4.4", "333", "450", "6.3 ث", "250 كم/س", "أوتوماتيك 6", "خلفي", "BMW 745i E65", "E65", "أول ظهور لنظام iDrive.", ""],
+["BMW X3 E83", "2003-2010", "فخامة وSUV", "6 سلندر 3.0", "231", "300", "~8 ث", "224 كم/س", "أوتوماتيك 5", "كلي", "BMW X3 E83", "E83", "أول X3.", ""],
+["BMW 645Ci E63", "2003-2005", "سبورت", "V8 سعة 4.4", "333", "450", "~5.6 ث", "250 كم/س", "أوتوماتيك 6", "خلفي", "BMW 645Ci E63", "E63", "رجوع الفئة السادسة.", ""],
+["BMW M6 E63", "2005-2010", "M رياضية", "V10 سعة 5.0", "507", "520", "4.6 ث", "250 كم/س", "SMG 7", "خلفي", "BMW M6 E63", "M6", "كوبيه بمحرك V10.", ""],
+["BMW 130i E87", "2005-2012", "سيدان وهاتشباك", "6 سلندر 3.0", "265", "315", "~6 ث", "250 كم/س", "مانيوال 6", "خلفي", "BMW 130i E87", "E87", "هاتشباك خلفية الدفع بمحرك كبير.", ""],
+["BMW 335i E90", "2006-2011", "سيدان وهاتشباك", "6 سلندر 3.0 تيربو", "306", "400", "~5.6 ث", "250 كم/س", "مانيوال 6 أو أوتوماتيك 6", "خلفي", "BMW 335i E90", "E90", "محبوبة جدا في التعديل.", ""],
+["BMW Z4 M Coupe E86", "2006-2008", "M رياضية", "6 سلندر 3.2", "343", "365", "5.0 ث", "250 كم/س", "مانيوال 6", "خلفي", "BMW Z4 M Coupe E86", "Z4", "كوبيه صغيرة وشرسة.", ""],
+["BMW X6 E71", "2008-2014", "فخامة وSUV", "6 و8 سلندر تيربو", "306-407", "400-600", "5.4-6.7 ث", "240-250 كم/س", "أوتوماتيك", "كلي", "BMW X6 E71", "E71", "بداية فكرة SUV كوبيه.", ""],
+["BMW X1 E84", "2009-2015", "فخامة وSUV", "4 و6 سلندر", "150-306", "—", "مش متاح", "200-250 كم/س", "مانيوال أو أوتوماتيك", "خلفي أو كلي", "BMW X1 E84", "E84", "أصغر SUV وقتها.", ""],
+["BMW X5 M E70", "2009-2013", "M رياضية", "V8 توين تيربو 4.4", "555", "680", "4.7 ث", "250 كم/س", "أوتوماتيك 6", "كلي", "BMW X5 M E70", "X5", "أول X5 M.", ""],
+["BMW 535i F10", "2010-2016", "سيدان وهاتشباك", "6 سلندر 3.0 تيربو", "306", "400", "~5.9 ث", "250 كم/س", "أوتوماتيك 8", "خلفي", "BMW 535i F10", "F10", "الخامسة F10 المنتشرة.", ""],
+["BMW M5 F10", "2011-2016", "M رياضية", "V8 توين تيربو 4.4", "560", "680", "4.4 ث", "250 كم/س", "DCT 7", "خلفي", "BMW M5 F10", "M5", "أول M5 تيربو.", ""],
+["BMW 328i F30", "2012-2015", "سيدان وهاتشباك", "4 سلندر 2.0 تيربو", "245", "350", "~6 ث", "250 كم/س", "مانيوال 6 أو أوتوماتيك 8", "خلفي", "BMW 328i F30", "F30", "من أكتر الأجيال مبيعا.", ""],
+["BMW M6 Gran Coupe F06", "2013-2018", "M رياضية", "V8 توين تيربو 4.4", "560", "680", "4.2 ث", "250 كم/س", "DCT 7", "خلفي", "BMW M6 Gran Coupe F06", "M6", "كوبيه بأربع أبواب.", ""],
+["BMW M135i F20", "2012-2015", "سيدان وهاتشباك", "6 سلندر 3.0 تيربو", "320", "450", "~5 ث", "250 كم/س", "مانيوال 6 أو أوتوماتيك 8", "خلفي", "BMW M135i F20", "F20", "هاتشباك قوية خلفية الدفع.", ""],
+["BMW M235i F22", "2014-2016", "سبورت", "6 سلندر 3.0 تيربو", "326", "450", "~5 ث", "250 كم/س", "مانيوال 6 أو أوتوماتيك 8", "خلفي", "BMW M235i F22", "F22", "كوبيه صغيرة ممتعة.", ""],
+["BMW M3 F80", "2014-2018", "M رياضية", "6 سلندر 3.0 توين تيربو", "431", "550", "4.1-4.3 ث", "250 كم/س", "مانيوال 6 أو DCT 7", "خلفي", "BMW M3 F80", "M3", "أول M3 تيربو.", ""],
+["BMW M4 F82", "2014-2020", "M رياضية", "6 سلندر 3.0 توين تيربو", "431", "550", "4.1-4.3 ث", "250 كم/س", "مانيوال 6 أو DCT 7", "خلفي", "BMW M4 F82", "M4", "أول عربية باسم M4.", ""],
+["BMW M4 GTS", "2016", "M رياضية", "6 سلندر 3.0 توين تيربو", "500", "600", "3.8 ث", "305 كم/س", "DCT 7", "خلفي", "BMW M4 GTS", "GTS", "نسخة حلبات محدودة بنظام رش مية.", ""],
+["BMW M2 F87", "2016-2018", "M رياضية", "6 سلندر 3.0 تيربو", "370", "465-500", "4.3-4.5 ث", "250 كم/س", "مانيوال 6 أو DCT 7", "خلفي", "BMW M2 F87", "M2", "صغيرة ومحبوبة جدا.", ""],
+["BMW M2 CS F87", "2020", "M رياضية", "6 سلندر 3.0 توين تيربو", "450", "550", "4.0-4.2 ث", "280 كم/س", "مانيوال 6 أو DCT 7", "خلفي", "BMW M2 CS F87", "M2", "من أكتر عربيات M الحديثة تقديرا.", ""],
+["BMW 750i G11", "2015-2019", "فخامة وSUV", "V8 توين تيربو 4.4", "450", "650", "4.7 ث", "250 كم/س", "أوتوماتيك 8", "خلفي أو كلي", "BMW 750i G11", "G11", "فخامة وتكنولوجيا.", ""],
+["BMW 540i G30", "2017-2020", "سيدان وهاتشباك", "6 سلندر 3.0 تيربو", "340", "450", "~5 ث", "250 كم/س", "أوتوماتيك 8", "خلفي أو كلي", "BMW 540i G30", "G30", "الخامسة G30.", ""],
+["BMW M5 F90", "2018-2023", "M رياضية", "V8 توين تيربو 4.4", "600", "750", "3.4 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW M5 F90", "M5", "أول M5 بدفع كلي.", ""],
+["BMW M5 CS F90", "2021-2022", "M رياضية", "V8 توين تيربو 4.4", "635", "750", "3.0 ث", "305 كم/س", "أوتوماتيك 8", "كلي", "BMW M5 CS F90", "CS", "أخف وأسرع M5 F90.", ""],
+["BMW M8 Competition", "2019-2025", "M رياضية", "V8 توين تيربو 4.4", "625", "750", "3.2 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW M8 Competition", "M8", "كوبيه الفخامة الرياضية.", ""],
+["BMW 840i G15", "2019- الآن", "سبورت", "6 سلندر 3.0 تيربو", "333-340", "500", "~5 ث", "250 كم/س", "أوتوماتيك 8", "خلفي", "BMW 840i G15", "G15", "رجوع الفئة التامنة.", ""],
+["BMW Z4 M40i G29", "2018- الآن", "سبورت", "6 سلندر 3.0 تيربو", "340", "500", "4.5 ث", "250 كم/س", "أوتوماتيك 8", "خلفي", "BMW Z4 M40i G29", "G29", "رودستر مشتركة المنصة مع Toyota Supra.", ""],
+["BMW M340i G20", "2019- الآن", "سيدان وهاتشباك", "6 سلندر 3.0 تيربو", "374", "500", "4.4 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW M340i G20", "M340i", "أداء قوي للاستخدام اليومي.", ""],
+["BMW 330i G20", "2019- الآن", "سيدان وهاتشباك", "4 سلندر 2.0 تيربو", "258", "400", "5.8 ث", "250 كم/س", "أوتوماتيك 8", "خلفي", "BMW 330i G20", "G20", "الجيل السابع من الفئة التالتة.", ""],
+["BMW M135i F40", "2019-2024", "سيدان وهاتشباك", "4 سلندر 2.0 تيربو", "306", "450", "4.8 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW M135i F40", "F40", "أول فئة أولى أساسها دفع أمامي.", ""],
+["BMW M235i Gran Coupe", "2020-2024", "سيدان وهاتشباك", "4 سلندر 2.0 تيربو", "306", "450", "4.9 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW M235i Gran Coupe", "Gran", "كوبيه صغيرة بأربع أبواب.", ""],
+["BMW M440i G22", "2020- الآن", "سبورت", "6 سلندر 3.0 تيربو", "374", "500", "4.5 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW M440i G22", "G22", "الفئة الرابعة بالشبك الكبير.", ""],
+["BMW X3 M Competition", "2019-2024", "M رياضية", "6 سلندر 3.0 توين تيربو", "510", "600-650", "~4 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW X3 M Competition", "X3", "SUV متوسطة من قسم M.", ""],
+["BMW X4 M", "2019-2025", "M رياضية", "6 سلندر 3.0 توين تيربو", "480-510", "600-650", "~4 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW X4 M", "X4", "SUV كوبيه رياضية.", ""],
+["BMW X6 M F96", "2020- الآن", "M رياضية", "V8 توين تيربو 4.4", "600-625", "750", "3.8-3.9 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW X6 M F96", "X6", "شكل كوبيه وأداء وحش.", ""],
+["BMW X7 M60i", "2022- الآن", "فخامة وSUV", "V8 توين تيربو 4.4", "530", "750", "4.7 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW X7 M60i", "X7", "أكبر SUV من BMW.", ""],
+["BMW X1 M35i", "2023- الآن", "فخامة وSUV", "4 سلندر 2.0 تيربو", "317", "400", "5.4 ث", "250 كم/س", "DCT 7", "كلي", "BMW X1 M35i", "X1", "X1 الرياضية.", ""],
+["BMW X2 M35i", "2024- الآن", "فخامة وSUV", "4 سلندر 2.0 تيربو", "317", "400", "5.4 ث", "250 كم/س", "DCT 7", "كلي", "BMW X2 M35i", "X2", "كروس أوفر بشكل كوبيه.", ""],
+["BMW M3 Touring G81", "2022- الآن", "M رياضية", "6 سلندر 3.0 توين تيربو", "510-530", "650", "3.6 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW M3 Touring G81", "Touring", "أول M3 ستيشن للإنتاج.", ""],
+["BMW M3 CS G80", "2023", "M رياضية", "6 سلندر 3.0 توين تيربو", "550", "650", "3.4 ث", "302 كم/س", "أوتوماتيك 8", "كلي", "BMW M3 CS G80", "M3", "نسخة أخف وأقوى.", ""],
+["BMW M3 CS Touring", "2025- الآن", "M رياضية", "6 سلندر 3.0 توين تيربو", "550", "650", "3.5 ث", "300 كم/س", "أوتوماتيك 8", "كلي", "BMW M3 CS Touring", "Touring", "ستيشن بأداء حلبات.", ""],
+["BMW M5 Touring G99", "2024- الآن", "M رياضية", "V8 هجين 4.4", "727", "1000", "3.6 ث", "250 كم/س", "أوتوماتيك 8", "كلي", "BMW M5 Touring G99", "M5", "ستيشن هجينة جبارة.", ""],
+["BMW M2 CS G87", "2025- الآن", "M رياضية", "6 سلندر 3.0 توين تيربو", "530", "650", "3.8 ث", "302 كم/س", "أوتوماتيك 8", "خلفي", "BMW M2 CS G87", "M2", "أخف وأقوى M2 ومن غير مانيوال.", ""],
+["BMW 3.0 CSL 2022", "2022-2023", "M رياضية", "6 سلندر 3.0 توين تيربو", "560", "550", "3.7 ث", "مش متاح", "مانيوال 6", "خلفي", "BMW 3.0 CSL 2022", "CSL", "50 عربية بس احتفالا بخمسين سنة M.", ""],
+["BMW Skytop", "2025", "سبورت", "V8 توين تيربو 4.4", "625", "750", "3.3 ث", "مش متاح", "أوتوماتيك 8", "كلي", "BMW Skytop", "Skytop", "إصدار محدود جدا 50 عربية.", ""],
+["BMW i3 (I01)", "2013-2022", "كهربا", "موتور كهربا", "170-184", "250-270", "6.9-7.3 ث", "150-160 كم/س", "أوتوماتيك 1", "خلفي", "BMW i3 (I01)", "i3", "جسمها من الكربون فايبر.", ""],
+["BMW iX3 (G08)", "2020-2024", "كهربا", "موتور كهربا", "286", "400", "6.8 ث", "180 كم/س", "أوتوماتيك 1", "خلفي", "BMW iX3 (G08)", "iX3", "أول iX3 الكهربائية.", ""],
+["BMW i4 M50", "2021- الآن", "كهربا", "2 موتور كهربا", "544", "795", "3.9 ث", "225 كم/س", "أوتوماتيك 1", "كلي", "BMW i4 M50", "i4", "أول كهربائية بلمسة M.", ""],
+["BMW iX xDrive50", "2021-2025", "كهربا", "2 موتور كهربا", "523", "765", "4.6 ث", "200 كم/س", "أوتوماتيك 1", "كلي", "BMW iX xDrive50", "iX", "SUV كهربائية بتصميم مختلف.", ""],
+["BMW iX M60", "2022-2025", "كهربا", "2 موتور كهربا", "619", "1015-1100", "3.8 ث", "250 كم/س", "أوتوماتيك 1", "كلي", "BMW iX M60", "M60", "النسخة الأقوى من iX.", ""],
+["BMW i7 xDrive60", "2022- الآن", "كهربا", "2 موتور كهربا", "544", "745", "4.7 ث", "240 كم/س", "أوتوماتيك 1", "كلي", "BMW i7 xDrive60", "i7", "فخامة الفئة السابعة بالكهربا.", ""],
+["BMW iX1 xDrive30", "2022- الآن", "كهربا", "2 موتور كهربا", "313", "494", "5.6 ث", "180 كم/س", "أوتوماتيك 1", "كلي", "BMW iX1 xDrive30", "iX1", "أصغر SUV كهربائية.", ""],
+["BMW i5 M60", "2023- الآن", "كهربا", "2 موتور كهربا", "601", "795-820", "3.8 ث", "230 كم/س", "أوتوماتيك 1", "كلي", "BMW i5 M60", "i5", "الخامسة الكهربائية الأقوى.", ""],
+["BMW iX3 50 xDrive", "2025- الآن", "كهربا", "2 موتور كهربا", "469", "645", "4.9 ث", "210 كم/س", "أوتوماتيك 1", "كلي", "BMW iX3 50 xDrive", "iX3", "أول عربية إنتاج من Neue Klasse الجديدة.", ""],
+["BMW i3 50 xDrive Sedan", "2026- الآن", "كهربا", "2 موتور كهربا", "469", "645", "مش متاح", "مش متاح", "أوتوماتيك 1", "كلي", "BMW i3 50 xDrive Sedan", "i3", "سيدان Neue Klasse بمدى متوقع يوصل 900 كم.", ""]
+];
+
+// ترتيب السنين والمدى صح مع الكتابة العربي
+cars.forEach(c=>{
+  c[1]=c[1].replace(/\s*[-–]\s*/,' لحد ');
+  [3,4,5,6,7].forEach(k=>c[k]=c[k].replace(/\d[\d.]*\s*[-–]\s*\d[\d.]*/g,'\u2066$&\u2069'));
+});
+// الترجمة الإنجليزي للحكايات
+const EN=[["A roadster designed by Albrecht von Goertz, one of the most beautiful BMWs ever.", "Only about 250 were built, and Elvis Presley owned one."], ["One of Europe's first turbo production cars, small and fierce.", "1,672 were built."], ["A lightweight version made for racing that won many titles.", "Nicknamed \"Batmobile\" for its aero wings."], ["The first car to carry the M badge, mid-engined with a Giugiaro design.", "About 453 were built."], ["The touring car racing icon that started the M3 legend.", "One of the most successful touring race cars in history."], ["A quiet-looking sedan with sports car performance.", "Its engine was assembled by hand."], ["A luxury V12 coupe with pop-up headlights.", "About 1,500 were built."], ["One of the most elegant 7 Series generations.", "It appeared with James Bond in Tomorrow Never Dies."], ["Many consider it the best sports sedan ever made.", "No turbo, and a very distinctive sound."], ["A roadster inspired by the 507.", "It appeared in the Bond film The World Is Not Enough."], ["One of the most popular and loved BMWs among young people.", "Its engine revs to about 8,000 rpm."], ["A V10 sedan influenced by Formula 1 experience.", "Its sound is among the most famous engine notes."], ["The only road-going M3 generation with a V8.", "The coupe has a carbon fibre roof."], ["Small, wide and great fun to drive.", "About 6,300 were built."], ["A plug-in hybrid sports car that looks from the future.", "Its doors open upwards."], ["A modern M3 with a controversial big grille and huge performance.", "It also comes as a Touring wagon."], ["A lighter, stronger M4 built for the track.", "Limited to 1,000 cars."], ["The smallest monster of the M family.", "One of the last M cars with a manual."], ["The most powerful M5 generation and the first plug-in hybrid M5.", "It can drive short distances on electricity alone."], ["A family SUV with supercar performance.", "It combines space and speed."], ["A hybrid SUV with a bold design.", "The second standalone M car after the M1."], ["BMW's first production car, based on the Austin 7."], ["The first BMW with a six-cylinder engine and the kidney grille."], ["One of the best-known pre-war roadsters and a racing champion."], ["An elegant coupe and convertible from the thirties."], ["BMW's first sedan after the Second World War."], ["One of the first post-war German V8 sedans."], ["A luxury coupe and convertible built in small numbers."], ["The tiny car with its door at the front."], ["A bigger Isetta with four seats."], ["It helped save the company financially."], ["The start of the famous Neue Klasse line."], ["A sporty sedan from the sixties."], ["A coupe styled by Bertone."], ["A coupe with a distinctive front end."], ["The start of the much-loved 02 series."], ["The fuel-injected version of the legendary 2002."], ["One of BMW's most elegant coupes."], ["The classic E9 coupe."], ["The big E3 sedan, ancestor of the 7 Series."], ["The first generation of the 5 Series."], ["It paved the way for the M5."], ["The first generation of the 3 Series."], ["The \"shark nose\" coupe."], ["An E24 with a heart taken from the M1."], ["The top of the first 7 Series."], ["The first M5 ever."], ["One of the most loved BMWs among young drivers."], ["The iconic convertible."], ["Its doors slide down into the body."], ["The first German V12 production car since the war."], ["The E34 5 Series with a V8."], ["The third generation of the 3 Series."], ["The first M3 with a six-cylinder engine."], ["A small hatchback based on the E36."], ["It appeared with James Bond in GoldenEye."], ["Its odd shape made it a cult favourite."], ["A much-loved 3 Series generation."], ["An excellent balance of performance and comfort."], ["A limited lightweight version."], ["The E39 with a V8."], ["BMW's first SUV."], ["The first appearance of iDrive."], ["The first X3."], ["The return of the 6 Series."], ["A V10-powered coupe."], ["A rear-drive hatchback with a big engine."], ["Very popular for tuning."], ["A small, fierce coupe."], ["The start of the SUV coupe idea."], ["The smallest SUV of its time."], ["The first X5 M."], ["The widely seen F10 5 Series."], ["The first turbocharged M5."], ["One of the best-selling generations."], ["A coupe with four doors."], ["A powerful rear-drive hatchback."], ["A small, fun coupe."], ["The first turbocharged M3."], ["The first car named M4."], ["A limited track version with water injection."], ["Small and much loved."], ["One of the most admired modern M cars."], ["Luxury and technology."], ["The G30 5 Series."], ["The first M5 with all-wheel drive."], ["The lighter, quicker F90 M5."], ["The sporty luxury coupe."], ["The return of the 8 Series."], ["A roadster sharing its platform with the Toyota Supra."], ["Strong performance for daily use."], ["The seventh generation of the 3 Series."], ["The first 1 Series built on a front-drive base."], ["A small four-door coupe."], ["The 4 Series with the big grille."], ["A mid-size SUV from the M division."], ["A sporty SUV coupe."], ["Coupe styling with monster performance."], ["BMW's biggest SUV."], ["The sporty X1."], ["A coupe-shaped crossover."], ["The first production M3 wagon."], ["A lighter, stronger version."], ["A wagon with track performance."], ["A mighty hybrid wagon."], ["The lighter, stronger M2, without a manual."], ["Only 50 cars, celebrating fifty years of M."], ["A very limited edition of 50 cars."], ["Its body is made of carbon fibre."], ["The first electric iX3."], ["The first electric car with an M touch."], ["An electric SUV with a different design."], ["The most powerful iX."], ["7 Series luxury, electric."], ["The smallest electric SUV."], ["The most powerful electric 5 Series."], ["The first Neue Klasse production car."], ["The Neue Klasse sedan, with an expected range of up to 900 km."]];
+if(EN.length!==cars.length)console.error("EN mismatch",EN.length,cars.length);
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let lang=store.get('bmw-lang','ar'), favs=new Set(store.get('bmw-favs',[])), filter='all', picked=[];
+
+const UI={
+ar:{contact:'تواصل معنا',contactText:'عندك رأي أو اقتراح؟ كلمني على أي منصة.',listen:'اطرب ودنك واسمع الصوت',nosound:'لسه مفيش تسجيلات مضافة.',addfiles:'+ أضف تسجيلات من جهازك (اسم الملف = اسم العربية)',play:'▶ اسمع',home:'الرئيسية',cars:'العربيات',cmpNav:'المقارنة',hero:'أشهر عربيات BMW اللي الناس بتحبها، من الكلاسيك لحد وحوش الـ M، بكل تفاصيلها.',explore:'استكشف العربيات',search:'دور على عربيتك... مثلا M5 أو 507',all:'الكل',fav:'♥ المفضلة',none:'مفيش عربيات هنا.',add:'+ قارن',added:'✓ في المقارنة',go:'قارن',clear:'مسح',one:'اختار كمان عربية',many:'عربيات',max:'أقصى حاجة 3 عربيات',pick:'اختار عربيتين أو تلاتة من زرار "+ قارن"',load:'جاري التحميل...',nophoto:'الصورة مش متاحة',story:'الحكاية',fact:'معلومة مميزة',specs:'المواصفات',sound:'🔊 اسمع صوت المحرك (10 ثواني)',stop:'■ إيقاف الصوت',synth:'صوت محاكاة تقريبي، مش تسجيل حقيقي للعربية.',favAdd:'♡ ضيف للمفضلة',favDel:'♥ في المفضلة',hp:' حصان',nm:' نيوتن.متر',na:'مش متاح',unofficial:'موقع معجبين غير رسمي وغير تابع لشركة BMW.',approx:'الأرقام تقريبية وممكن تختلف حسب السوق وسنة الصنع.',labels:['سنوات الإنتاج','الفئة','المحرك','القوة','عزم الدوران','التسارع 0-100','السرعة القصوى','ناقل الحركة','نظام الدفع']},
+en:{contact:'Contact us',contactText:'Got feedback or an idea? Reach me on any of these.',listen:'Treat your ears: hear the sound',nosound:'No recordings added yet.',addfiles:'+ Add recordings from your device (file name = car name)',play:'▶ Listen',home:'Home',cars:'Cars',cmpNav:'Compare',hero:'The most loved BMWs, from classics to M monsters, with their full details.',explore:'Explore the cars',search:'Find your car... e.g. M5 or 507',all:'All',fav:'♥ Favorites',none:'No cars here.',add:'+ Compare',added:'✓ Added',go:'Compare',clear:'Clear',one:'Pick one more car',many:'cars',max:'3 cars maximum',pick:'Pick two or three cars using "+ Compare"',load:'Loading...',nophoto:'Photo unavailable',story:'The story',fact:'Did you know',specs:'Specifications',sound:'🔊 Hear the engine (10 s)',stop:'■ Stop sound',synth:'A simulated sound, not a real recording of this car.',favAdd:'♡ Add to favorites',favDel:'♥ In favorites',hp:' hp',nm:' Nm',na:'N/A',unofficial:'Unofficial fan site, not affiliated with BMW.',approx:'Figures are approximate and vary by market and model year.',labels:['Production','Category','Engine','Power','Torque','0-100 km/h','Top speed','Gearbox','Drive']}
+};
+const t=k=>UI[lang][k];
+const CATS=[C,M,F,L,'سيدان وهاتشباك','كهربا'], CATEN=['Classic','M Performance','Sport','Luxury & SUV','Sedan & Hatch','Electric'];
+const RULES=[[/(\d) و(\d) سلندر/g,'$1 & $2-cyl'],[/سلندر واحد/g,'single-cyl'],[/(\d) سلندر/g,'$1-cyl'],[/(\d) موتور كهربا/g,'$1 electric motors'],[/موتور كهربا/g,'electric motor'],[/سعة /g,''],[/ لتر/g,'L'],[/خطي/g,'inline'],[/توين تيربو/g,'twin-turbo'],[/تيربو/g,'turbo'],[/هجين/g,'hybrid'],[/في النص/g,'mid-mounted'],[/وبعدها/g,'later'],[/حقن/g,'injected'],[/مانيوال/g,'manual'],[/أوتوماتيك/g,'automatic'],[/و5 اختياري/g,'5 optional'],[/ أو /g,' or '],[/خلفي/g,'RWD'],[/كلي/g,'AWD'],[/حوالي /g,'~'],[/حتى /g,'up to '],[/مؤقتا/g,'overboost'],[/ ث/g,' s'],[/ كم\/س/g,' km/h'],[/بالباقة/g,'with package'],[/مش متاح/g,'N/A']];
+function val(c,k){
+  let v=String(c[k]);
+  if(k===2)return lang==='en'?CATEN[CATS.indexOf(c[2])]:v;
+  if(k===1)return lang==='en'?v.replace(' لحد ',' – ').replace('الآن','present'):v;
+  if(v==='—')return t('na');
+  if(lang==='en')RULES.forEach(([a,b])=>v=v.replace(a,b));
+  if((k===4||k===5)&&v!==t('na'))v+=k===4?t('hp'):t('nm');
+  return v;
+}
+const story=c=>lang==='en'?EN[cars.indexOf(c)][0]:c[12];
+const fact=c=>lang==='en'?(EN[cars.indexOf(c)][1]||''):c[13];
+
+// الافتتاحية
+[...'BM WORLD'].forEach((ch,i)=>{const e=document.createElement('span');e.textContent=ch===' '?'\u00a0':ch;e.style.animationDelay=i*.06+'s';$('title').appendChild(e)});
+let introDone=false;
+function endIntro(){introDone=true;$('intro').classList.add('hide');document.body.classList.remove('lock')}
+// العداد بيوصل 100% في 2.6 ثانية والاختفاء 0.4 = 3 ثواني
+function startIntro(){
+const startAt=performance.now();
+(function tick(now){
+  const x=Math.min(Math.max((now-startAt)/2500,0),1), v=1-Math.pow(1-x,2);
+  $('pct').textContent=Math.round(v*100)+'%';
+  $('arc').style.strokeDasharray=v*75+' 100';
+  $('needle').style.transform=`rotate(${-135+v*270}deg)`;
+  if(x<1&&!introDone)requestAnimationFrame(tick);
+})(startAt);
+setTimeout(endIntro,2600);
+}
+startIntro();
+$('skip').onclick=endIntro;
+// التفاعل: النور بيمشي ورا الماوس أو الصباع، واللمسة بتعمل موجة
+$('intro').onpointermove=e=>{
+  $('glow').style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
+  const dx=e.clientX/innerWidth-.5, dy=e.clientY/innerHeight-.5;
+  $('stage').style.transform=`perspective(900px) rotateY(${dx*14}deg) rotateX(${-dy*14}deg)`;
+};
+$('intro').onpointerdown=e=>{
+  $('intro').onpointermove(e);
+  const r=document.createElement('i');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';
+  $('intro').appendChild(r);setTimeout(()=>r.remove(),800);
+};
+
+// الصور
+const cache={};
+let active=0;const waiting=[];
+const slot=()=>new Promise(ok=>{const go=()=>{active++;ok()};active<4?go():waiting.push(go)});
+const free=()=>{active--;waiting.shift()?.()};
+async function search(q,tries=3){
+  const url='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url|mime&iiurlwidth=1280&gsrsearch='+encodeURIComponent(q+' filetype:bitmap');
+  await slot();let r;
+  try{r=await fetch(url)}finally{free()}
+  if(r.status===429&&tries){await new Promise(ok=>setTimeout(ok,2000));return search(q,tries-1)}
+  if(!r.ok)throw 0;
+  const d=await r.json();
+  return Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index)
+    .filter(p=>/image\/(jpeg|png)/.test(p.imageinfo?.[0].mime)&&!/interior|engine|motor|cockpit|dashboard|badge|logo|seat|wheel|model car|toy|lego/i.test(p.title));
+}
+function photos(car){
+  if(!cache[car[0]])cache[car[0]]=(async()=>{
+    const key=car[11].toLowerCase(), has=p=>p.title.toLowerCase().includes(key);
+    let list=await search(car[10]), exact=list.filter(has);
+    // لو مفيش نتيجة، بنجرب بحث تاني بس لازم اسم الموديل يكون في عنوان الصورة
+    if(!exact.length)exact=(await search('BMW '+car[11])).filter(p=>has(p)&&/bmw/i.test(p.title));
+    return (exact.length?exact:list).slice(0,12).map(p=>({src:p.imageinfo[0].thumburl,small:p.imageinfo[0].thumburl.replace('/1280px-','/500px-'),page:p.imageinfo[0].descriptionurl}));
+  })().catch(()=>{delete cache[car[0]];return[]});
+  return cache[car[0]];
+}
+// الصورة بتظهر بعد ما تتفك بالكامل علشان مفيش تقطيع
+function setImg(el,src,alt){const i=new Image();i.decoding='async';i.src=src;i.alt=alt;i.decode().catch(()=>{}).then(()=>el.replaceChildren(i))}
+function fill(el,car,small){photos(car).then(p=>p[0]?setImg(el,small?p[0].small:p[0].src,car[0]):el.textContent=t('nophoto'))}
+
+// صوت حقيقي بس: ملف باسم العربية جوه فولدر sounds جنب الموقع
+let playing=null;
+function stopSound(){
+  if(!playing)return;
+  const p=playing;playing=null;clearTimeout(p.timer);p.audio.pause();p.done();
+}
+function playSound(audio,done){
+  stopSound();audio.currentTime=0;
+  playing={audio,done,timer:setTimeout(stopSound,10000)};
+  audio.onended=stopSound;audio.play().catch(stopSound);
+}
+const local={};
+function findSound(name,found,types=['mp3','ogg','opus']){
+  if(local[name])return found(new Audio(local[name]));
+  if(!types.length)return;
+  const a=new Audio();a.preload='metadata';
+  a.onloadedmetadata=()=>found(a);
+  a.onerror=()=>findSound(name,found,types.slice(1));
+  a.src='sounds/'+encodeURIComponent(name)+'.'+types[0];
+}
+
+// الكروت
+const seen=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  seen.unobserve(e.target);e.target.classList.add('show');
+  fill(e.target.querySelector('.pic'),cars[e.target.dataset.i],true);
+}),{rootMargin:'250px'});
+
+function render(){
+  const q=$('search').value.trim().toLowerCase(),frag=document.createDocumentFragment();
+  seen.disconnect();
+  cars.forEach((c,i)=>{
+    if(filter==='fav'?!favs.has(c[0]):filter!=='all'&&c[2]!==filter)return;
+    if(!c[0].toLowerCase().includes(q))return;
+    const el=document.createElement('div');
+    el.className='card';el.dataset.i=i;el.tabIndex=0;el.setAttribute('role','button');
+    el.innerHTML=`<div class="pic">BM WORLD</div><button class="heart" aria-label="favorite"></button><div class="info"><h3>${c[0]}</h3><div class="tags"><span>${val(c,1)}</span><span>${val(c,4)}</span><span>0-100: ${val(c,6)}</span></div><button class="add"></button></div>`;
+    el.onclick=()=>open_(c);
+    el.onkeydown=e=>{if(e.key==='Enter'&&e.target===el)open_(c)};
+    const add=el.querySelector('.add'),heart=el.querySelector('.heart');
+    add.dataset.n=heart.dataset.n=c[0];
+    add.onclick=e=>{e.stopPropagation();toggle(c)};
+    heart.onclick=e=>{e.stopPropagation();toggleFav(c)};
+    frag.appendChild(el);
+  });
+  $('grid').replaceChildren(frag);
+  [...$('grid').children].forEach(el=>seen.observe(el));
+  if(!$('grid').children.length)$('grid').textContent=t('none');
+  sync();
+}
+function toggleFav(c){
+  favs.has(c[0])?favs.delete(c[0]):favs.add(c[0]);store.set('bmw-favs',[...favs]);
+  filter==='fav'?render():sync();
+}
+function toggle(c){
+  if(picked.includes(c))picked=picked.filter(x=>x!==c);
+  else if(picked.length<3)picked.push(c);
+  else{$('count').textContent=t('max');return}
+  sync();
+}
+function sync(){
+  document.querySelectorAll('.add').forEach(b=>{const on=picked.some(c=>c[0]===b.dataset.n);b.classList.toggle('on',on);b.textContent=t(on?'added':'add')});
+  document.querySelectorAll('.heart').forEach(b=>{const on=favs.has(b.dataset.n);b.classList.toggle('on',on);b.textContent=on?'♥':'♡'});
+  const mf=$('mfav');if(mf)mf.textContent=t(favs.has(mf.dataset.n)?'favDel':'favAdd');
+  $('bar').classList.toggle('open',picked.length>0);
+  $('count').textContent=picked.length<2?t('one'):picked.length+' '+t('many');
+  $('go').disabled=picked.length<2;
+}
+function chips(){
+  $('chips').replaceChildren(...['all',...CATS,'fav'].map(n=>{
+    const b=document.createElement('button');
+    b.textContent=n==='all'||n==='fav'?t(n):lang==='en'?CATEN[CATS.indexOf(n)]:n;
+    if(n===filter)b.className='on';
+    b.onclick=()=>{filter=n;chips();render()};
+    return b;
+  }));
+}
+
+// التفاصيل
+let current=null;
+function open_(c){
+  current=c;
+  $('box').innerHTML=`<div class="pic" id="big">${t('load')}</div><div class="thumbs" id="thumbs"></div><div class="body"><div class="credit" id="credit"></div><h2>${c[0]}</h2><div class="acts"><button id="snd" hidden>${t('sound')}</button><button id="mfav"></button></div><h4>${t('story')}</h4><p>${story(c)}</p>${fact(c)?`<h4>${t('fact')}</h4><p>${fact(c)}</p>`:''}<h4>${t('specs')}</h4><table>${t('labels').map((l,i)=>`<tr><td>${l}</td><td>${val(c,i+1)}</td></tr>`).join('')}</table></div>`;
+  const snd=$('snd');
+  findSound(c[0],audio=>{
+    if(current!==c)return;
+    snd.hidden=false;
+    snd.onclick=()=>{
+      if(snd.classList.contains('on'))return stopSound();
+      snd.classList.add('on');snd.textContent=t('stop');
+      playSound(audio,()=>{snd.classList.remove('on');snd.textContent=t('sound')});
+    };
+  });
+  $('mfav').dataset.n=c[0];$('mfav').onclick=()=>toggleFav(c);sync();
+  $('modal').classList.add('open');$('modal').scrollTop=0;document.body.classList.add('lock');
+  const big=$('big'),thumbs=$('thumbs'),credit=$('credit');
+  photos(c).then(list=>{
+    if(!list.length){big.textContent=t('nophoto');return}
+    list.forEach((p,n)=>{
+      const im=new Image();im.decoding='async';im.src=p.small;im.alt=c[0]+' '+(n+1);
+      im.onclick=()=>{setImg(big,p.src,c[0]);[...thumbs.children].forEach(x=>x.className='');im.className='on';
+        credit.innerHTML=`<a href="${p.page}" target="_blank" rel="noopener" aria-label="info">ⓘ</a>`};
+      thumbs.appendChild(im);
+    });
+    thumbs.firstChild.click();
+  });
+}
+function close_(){stopSound();current=null;$('modal').classList.remove('open');document.body.classList.remove('lock')}
+
+// المقارنة
+const nums=v=>(String(v).match(/\d+(\.\d+)?/g)||[]).map(Number);
+function compare(){
+  if(picked.length<2){alert(t('pick'));return}
+  const dirs={4:1,5:1,6:-1,7:1};
+  const head=picked.map((c,i)=>`<th><div class="pic" id="cp${i}">${t('load')}</div><h3>${c[0]}</h3></th>`).join('');
+  const body=t('labels').map((label,j)=>{
+    const k=j+1,dir=dirs[k];
+    const num=c=>{const n=nums(String(c[k]).split('(')[0]);return n.length?(dir<0?Math.min(...n):Math.max(...n)):null};
+    const vals=dir?picked.map(num):[],known=vals.filter(v=>v!==null);
+    const best=known.length>1&&new Set(known).size>1?(dir>0?Math.max(...known):Math.min(...known)):null;
+    return `<tr><td>${label}</td>${picked.map((c,i)=>`<td class="${best!==null&&vals[i]===best?'best':''}">${val(c,k)}</td>`).join('')}</tr>`;
+  }).join('');
+  $('cmpbody').innerHTML=`<table><tr><th></th>${head}</tr>${body}</table>`;
+  $('cmp').classList.add('open');document.body.classList.add('lock');
+  picked.forEach((c,i)=>fill($('cp'+i),c,true));
+}
+function closeCmp(){$('cmp').classList.remove('open');document.body.classList.remove('lock')}
+
+// اللغة
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('search').placeholder=t('search');$('lang').textContent=lang==='ar'?'English':'عربي';
+  chips();render();
+}
+$('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';store.set('bmw-lang',lang);applyLang()};
+let wait;$('search').oninput=()=>{clearTimeout(wait);wait=setTimeout(render,150)};
+$('close').onclick=close_;
+$('modal').onclick=e=>{if(e.target===$('modal'))close_()};
+$('go').onclick=compare;
+$('navcmp').onclick=e=>{e.preventDefault();compare()};
+$('clear').onclick=()=>{picked=[];sync()};
+$('cmpclose').onclick=closeCmp;
+addEventListener('keydown',e=>{if(e.key==='Escape'){close_();closeCmp()}});
+photos(cars.find(c=>c[0]==='BMW M5 G90')).then(p=>{if(p[0])$('hero').style.backgroundImage=`url("${p[0].src}")`});
+applyLang();
+</script>
+</body>
+</html>
